@@ -1,0 +1,11 @@
+{
+    "version": "1.0",
+    "file_records": [
+        {
+            "source_url": "/home/luhaotao/data/hw3/a_toy_airplane/textures/texture_map.png",
+            "source_hash": "df51c8d583c377860a7f91d65450de3f74a41c11",
+            "target_url": "./SubUSDs/textures/texture_map.png",
+            "target_hash": "4316095ff03f773b37fb01871e61c11aacf31c49"
+        }
+    ]
+}

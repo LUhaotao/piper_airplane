@@ -1,0 +1,118 @@
+# Dedicated Isaac Lab container entrypoint for the airplane project.
+
+x-default-isaac-lab-volumes: &default-isaac-lab-volumes
+  - type: volume
+    source: isaac-cache-kit
+    target: ${DOCKER_ISAACSIM_ROOT_PATH}/kit/cache
+  - type: volume
+    source: isaac-cache-ov
+    target: ${DOCKER_USER_HOME}/.cache/ov
+  - type: volume
+    source: isaac-cache-pip
+    target: ${DOCKER_USER_HOME}/.cache/pip
+  - type: volume
+    source: isaac-cache-gl
+    target: ${DOCKER_USER_HOME}/.cache/nvidia/GLCache
+  - type: volume
+    source: isaac-cache-compute
+    target: ${DOCKER_USER_HOME}/.nv/ComputeCache
+  - type: volume
+    source: isaac-logs
+    target: ${DOCKER_USER_HOME}/.nvidia-omniverse/logs
+  - type: volume
+    source: isaac-carb-logs
+    target: ${DOCKER_ISAACSIM_ROOT_PATH}/kit/logs/Kit/Isaac-Sim
+  - type: volume
+    source: isaac-data
+    target: ${DOCKER_USER_HOME}/.local/share/ov/data
+  - type: volume
+    source: isaac-docs
+    target: ${DOCKER_USER_HOME}/Documents
+  - type: volume
+    source: isaac-lab-docs
+    target: ${DOCKER_ISAACLAB_PATH}/docs/_build
+  - type: volume
+    source: isaac-lab-logs
+    target: ${DOCKER_ISAACLAB_PATH}/logs
+  - type: volume
+    source: isaac-lab-data
+    target: ${DOCKER_ISAACLAB_PATH}/data_storage
+  - type: bind
+    source: ..
+    target: /workspace/airplane
+  - type: bind
+    source: ./ssh-shell-env.sh
+    target: /etc/profile.d/airplane-shell-env.sh
+    read_only: true
+  - type: bind
+    source: ./sshd-entrypoint.sh
+    target: /opt/airplane/sshd-entrypoint.sh
+    read_only: true
+  - type: bind
+    source: /tmp/.X11-unix
+    target: /tmp/.X11-unix
+  - type: bind
+    source: ${XAUTHORITY_HOST}
+    target: /root/.Xauthority
+    read_only: true
+  - type: bind
+    source: /etc/localtime
+    target: /etc/localtime
+    read_only: true
+
+x-default-isaac-lab-environment: &default-isaac-lab-environment
+  - ISAACSIM_PATH=${DOCKER_ISAACSIM_ROOT_PATH}
+  - OMNI_KIT_ALLOW_ROOT=1
+  - DISPLAY=${DISPLAY_VALUE:-:1}
+  - QT_X11_NO_MITSHM=1
+  - XAUTHORITY=/root/.Xauthority
+
+x-default-isaac-lab-deploy: &default-isaac-lab-deploy
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: all
+          capabilities: [ gpu ]
+
+services:
+  isaac-lab-base:
+    profiles: [ "base" ]
+    env_file: .env.base
+    image: isaac-lab-base${DOCKER_NAME_SUFFIX-}
+    container_name: isaac-lab-${USER_NAME}${DOCKER_NAME_SUFFIX-}
+    environment: *default-isaac-lab-environment
+    volumes: *default-isaac-lab-volumes
+    working_dir: /workspace/airplane
+    network_mode: host
+    deploy: *default-isaac-lab-deploy
+    entrypoint:
+      - /opt/airplane/sshd-entrypoint.sh
+    stdin_open: true
+    tty: true
+
+volumes:
+  isaac-cache-kit:
+    name: isaac-cache-kit-${USER_NAME}
+  isaac-cache-ov:
+    name: isaac-cache-ov-${USER_NAME}
+  isaac-cache-pip:
+    name: isaac-cache-pip-${USER_NAME}
+  isaac-cache-gl:
+    name: isaac-cache-gl-${USER_NAME}
+  isaac-cache-compute:
+    name: isaac-cache-compute-${USER_NAME}
+  isaac-logs:
+    name: isaac-logs-${USER_NAME}
+  isaac-carb-logs:
+    name: isaac-carb-logs-${USER_NAME}
+  isaac-data:
+    name: isaac-data-${USER_NAME}
+  isaac-docs:
+    name: isaac-docs-${USER_NAME}
+  isaac-lab-docs:
+    name: isaac-lab-docs-${USER_NAME}
+  isaac-lab-logs:
+    name: isaac-lab-logs-${USER_NAME}
+  isaac-lab-data:
+    name: isaac-lab-data-${USER_NAME}
